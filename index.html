@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ColdChain IoT | Real-Time Anomaly Triage Platform</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse-dot"></span>
+      <h1>ColdChain IoT <span class="badge">LIVE TRIAGE</span></h1>
+    </div>
+    <div class="controls">
+      <div class="kpi-pill">
+        <span>Active Units:</span>
+        <strong id="kpi-total">6</strong>
+      </div>
+      <div class="kpi-pill warning">
+        <span>Thermal Drift (ML):</span>
+        <strong id="kpi-drift">0</strong>
+      </div>
+      <div class="kpi-pill critical">
+        <span>Critical Breaches:</span>
+        <strong id="kpi-critical">0</strong>
+      </div>
+      <button id="btn-toggle-stream" class="btn btn-primary">Pause Stream</button>
+      <button id="btn-inject-fault" class="btn btn-danger">Inject Compressor Fault</button>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- Left Column: Geospatial Corridor & Fleet Map -->
+    <section class="panel map-panel">
+      <div class="panel-header">
+        <h2>Geospatial Transit Corridor (East Africa Freight)</h2>
+        <span class="subtext">Live GPS & Thermal Telemetry Overlay</span>
+      </div>
+      <div class="map-canvas" id="map-canvas">
+        <svg viewBox="0 0 800 420" class="corridor-svg" id="corridor-svg">
+          <!-- Corridor Route Lines -->
+          <path d="M 110 340 L 290 250 L 470 190 L 680 95" class="route-line" />
+          <path d="M 290 250 L 420 330 L 630 290" class="route-line secondary" />
+          
+          <!-- Waypoint Hubs -->
+          <g class="hub" transform="translate(110,340)">
+            <circle r="6" />
+            <text y="20" text-anchor="middle">Mombasa Port Hub</text>
+          </g>
+          <g class="hub" transform="translate(290,250)">
+            <circle r="6" />
+            <text y="-14" text-anchor="middle">Voi Cold Depot</text>
+          </g>
+          <g class="hub" transform="translate(470,190)">
+            <circle r="6" />
+            <text y="-14" text-anchor="middle">Nairobi ICD</text>
+          </g>
+          <g class="hub" transform="translate(680,95)">
+            <circle r="6" />
+            <text y="-14" text-anchor="middle">Eldoret Agro-Hub</text>
+          </g>
+          <g class="hub" transform="translate(630,290)">
+            <circle r="6" />
+            <text y="20" text-anchor="middle">Arusha Logistics</text>
+          </g>
+
+          <!-- Dynamic Truck Markers injected via JS -->
+          <g id="fleet-markers"></g>
+        </svg>
+      </div>
+
+      <!-- Fleet Telemetry Table -->
+      <div class="panel-header mt-1">
+        <h2>Live Reefer Unit Telemetry</h2>
+        <span class="subtext">Hybrid Rule + Rolling Z-Score Engine</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Unit ID</th>
+              <th>Cargo & Target</th>
+              <th>Temp (°C)</th>
+              <th>Humidity</th>
+              <th>Z-Score</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="fleet-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Right Column: Anomaly Triage Queue & Unit Inspector -->
+    <aside class="panel triage-panel">
+      <div class="panel-header">
+        <h2>Anomaly Triage Queue</h2>
+        <button id="btn-clear-resolved" class="btn btn-ghost">Clear Resolved</button>
+      </div>
+      <div class="triage-list" id="triage-list">
+        <div class="empty-state">Monitoring telemetry streams. No active anomalies.</div>
+      </div>
+
+      <div class="inspector-box" id="inspector-box">
+        <div class="panel-header">
+          <h2>Unit Thermal Trend Inspector</h2>
+          <span id="inspector-unit-id" class="badge">SELECT UNIT</span>
+        </div>
+        <p id="inspector-meta" class="subtext">Click any reefer unit to inspect rolling thermal history and ML drift score.</p>
+        <svg id="sparkline-svg" viewBox="0 0 360 120" class="sparkline-box"></svg>
+        <div class="inspector-actions" id="inspector-actions" style="display: none;">
+          <button id="btn-boost-cooling" class="btn btn-primary">Remote Boost Compressor</button>
+          <button id="btn-reroute-depot" class="btn btn-warning">Reroute to Nearest Cold Hub</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
